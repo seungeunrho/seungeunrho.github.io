@@ -43,6 +43,9 @@ a {
     height: 0;
     padding-bottom: 56.25%;
     /* 16:9 aspect ratio */
+    box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+    border-radius: 6px;
+    overflow: hidden;
 }
 
 .video-container video,
@@ -57,6 +60,19 @@ a {
 
 .text-column {
     position: relative;
+}
+
+/* Remove trailing margin under the last line so text centers against the media */
+.video-row .nine.columns > :last-child {
+    margin-bottom: 0;
+}
+
+/* Tighter gap between media and text in publication rows (side-by-side layout only) */
+@media (min-width: 801px) {
+    .video-row .nine.columns {
+        margin-left: 3%;
+        width: 75%;
+    }
 }
 
 .container {
