@@ -7,7 +7,7 @@
   <meta name="description" content="PrefPI steers pretrained generative robot policies beyond their initial effective support using only relative preferences over self-generated trajectories. ICLR 2027.">
   <meta property="og:title" content="PrefPI: Preference-Guided Steering into Out-of-Distribution Behaviors">
   <meta property="og:description" content="Steering pretrained generative robot policies beyond their initial support with only relative preferences. ICLR 2027.">
-  <meta property="og:image" content="static/img/teaser2.jpg">
+  <meta property="og:image" content="static/img/teaser3.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -169,7 +169,7 @@
       <h2>Abstract</h2>
       <p>We present <strong>PrefPI (<em>Preference-Guided Policy Iteration</em>)</strong>, an iterative framework for steering pretrained generative robot policies using only relative preferences over self-generated trajectories. Unlike prior preference-learning methods that primarily sharpen modes already represented by the policy, we study <em>steering beyond the initial effective support</em>, where desired behaviors are rarely or never observed under the initial policy. Our key idea is to formulate preference learning as preference-conditioned generative modeling: preferred trajectories define a conditional distribution, whose density ratio with the broader behavior prior provides an implicit preference signal amplified by classifier-free guidance (CFG). Repeating this preference-conditioned modeling and guidance step yields a form of preference-guided policy iteration, turning incremental improvements toward previously inaccessible behaviors. Across diffusion policies and the PI0.5 flow-matching VLA in simulation and the real world, PrefPI produces substantial behavioral shifts with limited feedback. In particular, PrefPI increases object transport height from 10.7&nbsp;cm to 19.8&nbsp;cm on real hardware with only 150 preference-labeled trajectories.</p>
       <figure>
-        <img src="static/img/teaser2.jpg" alt="Real-robot detour: initial policy lifts the cube 10.7 cm, PrefPI after 3 loops lifts it 19.8 cm over the obstacle" loading="lazy">
+        <img src="static/img/teaser3.jpg" alt="Real-robot detour: initial policy lifts the cube 10.7 cm, PrefPI after 3 loops lifts it 19.8 cm over the obstacle" loading="lazy">
         <figcaption>With only <strong>150</strong> preference-labeled trajectories (50 per loop over 3 loops), PrefPI increases the object's maximum height from 10.7&nbsp;cm to 19.8&nbsp;cm on real hardware, enabling obstacle clearance.</figcaption>
       </figure>
     </div>
