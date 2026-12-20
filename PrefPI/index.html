@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PrefPI: Preference-Guided Steering into Out-of-Distribution Behaviors</title>
+  <meta name="description" content="PrefPI steers pretrained generative robot policies beyond their initial effective support using only relative preferences over self-generated trajectories. ICLR 2027.">
+  <meta property="og:title" content="PrefPI: Preference-Guided Steering into Out-of-Distribution Behaviors">
+  <meta property="og:description" content="Steering pretrained generative robot policies beyond their initial support with only relative preferences. ICLR 2027.">
+  <meta property="og:image" content="static/img/teaser2.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --text: #1d1d1f;
+      --muted: #5f6368;
+      --accent: #2563eb;
+      --bg-soft: #f6f7f9;
+      --border: #e3e5e8;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 17px;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+    .narrow { max-width: 820px; margin: 0 auto; }
+
+    /* Header */
+    header { padding: 64px 0 24px; text-align: center; }
+    h1 {
+      font-size: 2.6rem; line-height: 1.2; font-weight: 700;
+      margin: 0 0 8px; letter-spacing: -0.02em;
+    }
+    h1 .subtitle { display: block; font-size: 1.55rem; font-weight: 500; color: #3a3a3c; margin-top: 6px; letter-spacing: -0.01em; }
+    .venue { display: inline-block; margin: 14px 0 20px; padding: 4px 14px; border-radius: 999px; background: #eef2ff; color: #3730a3; font-weight: 600; font-size: 0.95rem; }
+    .authors { font-size: 1.12rem; margin: 0; }
+    .authors a, .authors span { color: var(--text); margin: 0 8px; white-space: nowrap; }
+    .authors a { border-bottom: 1px solid #c7cbd1; }
+    .authors a:hover { text-decoration: none; border-bottom-color: var(--accent); color: var(--accent); }
+    .affiliation { color: var(--muted); margin: 6px 0 2px; }
+    .note { color: var(--muted); font-size: 0.85rem; margin: 0; }
+    .buttons { margin-top: 24px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 22px; border-radius: 999px;
+      background: #1d1d1f; color: #fff; font-weight: 500; font-size: 0.98rem;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: #3a3a3c; text-decoration: none; }
+    .btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+    /* Sections */
+    section { padding: 40px 0; }
+    section.soft { background: var(--bg-soft); }
+    h2 { font-size: 1.75rem; font-weight: 700; text-align: center; margin: 0 0 24px; letter-spacing: -0.01em; }
+    h3 { font-size: 1.2rem; font-weight: 600; margin: 40px 0 12px; }
+    p { margin: 0 0 16px; }
+    .abstract p { text-align: justify; }
+
+    figure { margin: 24px 0 8px; }
+    figure img, figure video { width: 100%; display: block; border-radius: 8px; }
+    figure.bordered img { background: #fff; padding: 12px; border: 1px solid var(--border); }
+    figure.clip video { background: #fff; border: 1px solid var(--border); }
+    figcaption { color: var(--muted); font-size: 0.92rem; margin-top: 10px; line-height: 1.55; text-align: center; }
+
+    .video-wrap { border-radius: 12px; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,0.12); background: #000; }
+    .video-wrap video { width: 100%; display: block; }
+
+    .tldr {
+      border-left: 4px solid var(--accent); background: #f5f8ff;
+      padding: 16px 20px; border-radius: 0 8px 8px 0; margin: 32px 0 0;
+    }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 28px 0 8px; }
+    .stat { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 18px 16px; text-align: center; }
+    .stat .num { font-size: 2rem; font-weight: 700; color: var(--accent); line-height: 1.1; }
+    .stat .label { color: var(--muted); font-size: 0.92rem; margin-top: 6px; }
+
+    .steps { counter-reset: step; list-style: none; padding: 0; margin: 20px 0 0; }
+    .steps li { counter-increment: step; position: relative; padding-left: 40px; margin-bottom: 12px; }
+    .steps li::before {
+      content: counter(step); position: absolute; left: 0; top: 1px;
+      width: 26px; height: 26px; border-radius: 50%; background: var(--text); color: #fff;
+      font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; justify-content: center;
+    }
+
+    code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.88em; background: #eef0f3; padding: 1px 6px; border-radius: 4px; }
+    pre.bibtex {
+      background: #f3f4f6; border: 1px solid var(--border); border-radius: 8px;
+      padding: 18px 20px; overflow-x: auto; font-size: 0.85rem; line-height: 1.5;
+      font-family: "SF Mono", Menlo, Consolas, monospace; margin: 0;
+    }
+    .bib-wrap { position: relative; }
+    .copy-btn {
+      position: absolute; top: 10px; right: 10px; border: 1px solid var(--border); background: #fff;
+      border-radius: 6px; padding: 4px 10px; font-size: 0.8rem; cursor: pointer; font-family: inherit;
+    }
+
+    footer { padding: 32px 0 48px; text-align: center; color: var(--muted); font-size: 0.88rem; }
+
+    @media (max-width: 680px) {
+      body { font-size: 16px; }
+      header { padding-top: 40px; }
+      h1 { font-size: 1.9rem; }
+      h1 .subtitle { font-size: 1.2rem; }
+      .stats { grid-template-columns: 1fr; }
+      .abstract p { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="container">
+    <h1>PrefPI<span class="subtitle">Preference-Guided Steering into Out-of-Distribution Behaviors</span></h1>
+    <div class="venue">ICLR 2027</div>
+    <p class="authors">
+      <a href="https://seungeunrho.github.io/">Seungeun Rho<sup>*</sup></a>
+      <span>Wontaek Kim<sup>*</sup></span>
+      <a href="https://faculty.cc.gatech.edu/~danfei/">Danfei Xu</a>
+      <a href="https://www.cc.gatech.edu/~sha9/">Sehoon Ha</a>
+    </p>
+    <p class="affiliation">Georgia Institute of Technology</p>
+    <p class="note"><sup>*</sup>Equal contribution</p>
+    <div class="buttons">
+      <a class="btn" href="https://arxiv.org/pdf/2609.40165">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 7V3.5L18.5 9H13zM8 13h8v2H8v-2zm0 4h8v2H8v-2z"/></svg>
+        Paper
+      </a>
+      <a class="btn" href="https://arxiv.org/abs/2609.40165">
+        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+        arXiv
+      </a>
+      <a class="btn" href="#video">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        Video
+      </a>
+      <a class="btn" href="#bibtex">
+        <svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6V2zm2 6v2h8V8H8zm0 4v2h8v-2H8zm0 4v2h5v-2H8z"/></svg>
+        BibTeX
+      </a>
+    </div>
+  </header>
+
+  <!-- VIDEO -->
+  <section id="video">
+    <div class="container">
+      <div class="video-wrap">
+        <video controls preload="metadata" playsinline poster="static/video/poster.jpg">
+          <source src="static/video/prefpi.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="narrow">
+        <p class="tldr"><strong>TL;DR</strong> &nbsp;PrefPI steers pretrained diffusion and flow-matching robot policies toward behaviors they <em>could not produce initially</em>, using only relative preferences over the robot's own rollouts &mdash; no new demonstrations and no reward functions.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABSTRACT -->
+  <section class="soft abstract">
+    <div class="container narrow">
+      <h2>Abstract</h2>
+      <p>We present <strong>PrefPI (<em>Preference-Guided Policy Iteration</em>)</strong>, an iterative framework for steering pretrained generative robot policies using only relative preferences over self-generated trajectories. Unlike prior preference-learning methods that primarily sharpen modes already represented by the policy, we study <em>steering beyond the initial effective support</em>, where desired behaviors are rarely or never observed under the initial policy. Our key idea is to formulate preference learning as preference-conditioned generative modeling: preferred trajectories define a conditional distribution, whose density ratio with the broader behavior prior provides an implicit preference signal amplified by classifier-free guidance (CFG). Repeating this preference-conditioned modeling and guidance step yields a form of preference-guided policy iteration, turning incremental improvements toward previously inaccessible behaviors. Across diffusion policies and the PI0.5 flow-matching VLA in simulation and the real world, PrefPI produces substantial behavioral shifts with limited feedback. In particular, PrefPI increases object transport height from 10.7&nbsp;cm to 19.8&nbsp;cm on real hardware with only 150 preference-labeled trajectories.</p>
+      <figure>
+        <img src="static/img/teaser2.jpg" alt="Real-robot detour: initial policy lifts the cube 10.7 cm, PrefPI after 3 loops lifts it 19.8 cm over the obstacle" loading="lazy">
+        <figcaption>With only <strong>150</strong> preference-labeled trajectories (50 per loop over 3 loops), PrefPI increases the object's maximum height from 10.7&nbsp;cm to 19.8&nbsp;cm on real hardware, enabling obstacle clearance.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- METHOD -->
+  <section>
+    <div class="container">
+      <h2>Method</h2>
+      <div class="narrow">
+        <p>PrefPI treats preference learning as <strong>conditional generative modeling</strong>. Rather than learning an explicit reward or optimizing preference pairs directly, preferred trajectories are modeled as samples from a conditional distribution, and the broader set of successful behaviors as an unconditional reference. Classifier-free guidance amplifies the ratio between the two, biasing generation toward preferred behaviors &mdash; and beyond the preferred samples themselves.</p>
+      </div>
+      <figure class="bordered">
+        <img src="static/img/method_overview2.png" alt="PrefPI overview: rollout generation, human top-m selection, conditional and unconditional branches combined via CFG" loading="lazy">
+      </figure>
+      <div class="narrow">
+        <ol class="steps">
+          <li><strong>Generate.</strong> The current policy produces a batch of <em>N</em> rollouts.</li>
+          <li><strong>Select.</strong> The user picks the top-<em>m</em> trajectories according to their preference.</li>
+          <li><strong>Train two branches.</strong> A preference-conditioned branch (<code>c = 1</code>) is trained on the selected rollouts; an unconditional branch (<code>c = &empty;</code>) is trained on all successful rollouts accumulated so far.</li>
+          <li><strong>Guide &amp; redeploy.</strong> CFG combines the two branches into the next policy. Its rollouts expose new, previously rare behaviors that serve as stepping stones for the next round.</li>
+        </ol>
+        <p>This generate&ndash;select&ndash;guide&ndash;redeploy loop is a trajectory-level form of generalized policy iteration: top-<em>m</em> selection provides an order-preserving optimality signal, and CFG acts as a generative policy-improvement operator.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- REAL WORLD -->
+  <section class="soft">
+    <div class="container">
+      <h2>Real-World Steering of a PI0.5 VLA</h2>
+      <div class="narrow">
+        <p>We fine-tune PI0.5 on a WidowX <code>CubePickAndPlace</code> task with 100 demonstrations, then steer it toward three different preferences: moving faster (<code>speed</code>), lifting the cube higher (<code>detour</code>), and throwing it farther (<code>throw</code>).</p>
+      </div>
+      <div class="stats narrow">
+        <div class="stat"><div class="num">1.83&times;</div><div class="label">faster task execution<br><code>speed</code></div></div>
+        <div class="stat"><div class="num">1.9&times;</div><div class="label">higher object transport<br><code>detour</code></div></div>
+        <div class="stat"><div class="num">4.5&times;</div><div class="label">longer throwing distance<br><code>throw</code></div></div>
+      </div>
+      <figure class="bordered">
+        <img src="static/img/exp2_plot.png" alt="Real-world preference metric and success rate across iterations for speed, detour, and throw" loading="lazy">
+        <figcaption>Success rates remain above 90% for most iterations across all three objectives.</figcaption>
+      </figure>
+
+      <h3>Detour</h3>
+      <figure class="clip">
+        <video muted loop playsinline controls preload="metadata" poster="static/video/real_detour.jpg">
+          <source src="static/video/real_detour.mp4" type="video/mp4">
+        </video>
+        <figcaption>After 3 loops (150 episodes), PrefPI lifts the cube from 10.7&nbsp;cm to 19.8&nbsp;cm (and from 9.6&nbsp;cm to 20.4&nbsp;cm), clearing the obstacle. Real time.</figcaption>
+      </figure>
+
+      <h3>Speed</h3>
+      <figure class="clip">
+        <video muted loop playsinline controls preload="metadata" poster="static/video/real_speed.jpg">
+          <source src="static/video/real_speed.mp4" type="video/mp4">
+        </video>
+        <figcaption>Initial policy (~21.8&nbsp;s) vs. PrefPI after 5 loops (~8.7&nbsp;s). Real time.</figcaption>
+      </figure>
+
+      <h3>Throw</h3>
+      <figure class="clip">
+        <video muted loop playsinline controls preload="metadata" poster="static/video/real_throw.jpg">
+          <source src="static/video/real_throw.mp4" type="video/mp4">
+        </video>
+        <figcaption>After 14 loops (420 episodes), the throwing distance grows from a few centimeters to over 25&nbsp;cm. Real time.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- SIMULATION -->
+  <section>
+    <div class="container">
+      <h2>Steering Beyond the Initial Support in Simulation</h2>
+      <div class="narrow">
+        <p>On LIBERO with PI0.5, PrefPI improves execution speed by 25&ndash;38% within 10 iterations, increases the maximum bowl height by 65.1%, and pushes the plate 106% farther &mdash; without any demonstrations of the desired behavior.</p>
+      </div>
+      <figure class="bordered">
+        <img src="static/img/exp1_pi05sim.png" alt="LIBERO learning curves for speed and detour objectives" loading="lazy">
+        <figcaption>PrefPI progressively steers the policy toward preferred behaviors (averaged over three seeds). Top: preference metric; bottom: success rate.</figcaption>
+      </figure>
+      <figure>
+        <img src="static/img/exp1_ver2.jpg" alt="Trajectories before and after PrefPI training are largely disjoint" loading="lazy">
+        <figcaption>Trajectories before and after training are highly disjoint: the adapted (blue) trajectories lie beyond the initial policy's effective support.</figcaption>
+      </figure>
+
+      <h3>Detour</h3>
+      <figure class="clip">
+        <video muted loop playsinline controls preload="metadata" poster="static/video/sim_detour.jpg">
+          <source src="static/video/sim_detour.mp4" type="video/mp4">
+        </video>
+        <figcaption>Vertical detour on <code>BowlToStove</code> (16.9&nbsp;cm &rarr; 36.8&nbsp;cm) and horizontal detour on <code>PushPlate</code> (5.3&nbsp;cm &rarr; 12.2&nbsp;cm).</figcaption>
+      </figure>
+
+      <h3>Speed</h3>
+      <figure class="clip">
+        <video muted loop playsinline controls preload="metadata" poster="static/video/sim_speed.jpg">
+          <source src="static/video/sim_speed.mp4" type="video/mp4">
+        </video>
+        <figcaption>Faster execution on <code>BowlToStove</code> (8.5&nbsp;s &rarr; 6.4&nbsp;s), <code>OpenDrawer</code> (11.7&nbsp;s &rarr; 8.7&nbsp;s), and <code>PushPlate</code> (14.3&nbsp;s &rarr; 10.8&nbsp;s).</figcaption>
+      </figure>
+
+      <h3>Comparison with Baselines</h3>
+      <div class="narrow">
+        <p>On RoboMimic under matched preference-feedback budgets, we compare against Iterative Filtered BC, DPO, FDPP, and DSRL. PrefPI achieves the strongest out-of-distribution steering overall, while matching the best baseline on conventional in-distribution refinement.</p>
+      </div>
+      <figure class="bordered">
+        <img src="static/img/robomimic_learning_curve.png" alt="RoboMimic comparison with baselines on OOD steering and in-distribution refinement" loading="lazy">
+        <figcaption>Averaged over five seeds. (a) OOD steering; (b) in-distribution preference refinement.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- BIBTEX -->
+  <section class="soft" id="bibtex">
+    <div class="container narrow">
+      <h2>BibTeX</h2>
+      <div class="bib-wrap">
+        <button class="copy-btn" onclick="navigator.clipboard.writeText(document.getElementById('bib').innerText);this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',1500)">Copy</button>
+<pre class="bibtex" id="bib">@inproceedings{rho2027prefpi,
+  title     = {PrefPI: Preference-Guided Steering into Out-of-Distribution Behaviors},
+  author    = {Rho, Seungeun and Kim, Wontaek and Xu, Danfei and Ha, Sehoon},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2027}
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <footer class="container">
+    &copy; Seungeun Rho &middot; <a href="https://seungeunrho.github.io/">Back to homepage</a>
+  </footer>
+
+  <script>
+    // Play clips only while visible so they don't all download at once.
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) e.target.play().catch(() => {});
+        else e.target.pause();
+      });
+    }, { threshold: 0.4 });
+    document.querySelectorAll('figure.clip video').forEach(v => io.observe(v));
+  </script>
+
+</body>
+</html>
